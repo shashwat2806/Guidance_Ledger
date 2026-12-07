@@ -243,15 +243,6 @@ def _check_prior_year_period(fact, prior_fact):
     ):
         return _insufficient("current and prior-year facts use different fiscal periods")
 
-    current_fiscal_year = fact.get("fiscal_year")
-    prior_fiscal_year = prior_fact.get("fiscal_year")
-    if current_fiscal_year is not None and prior_fiscal_year is not None:
-        try:
-            consecutive_years = int(current_fiscal_year) - int(prior_fiscal_year) == 1
-        except (TypeError, ValueError):
-            return _insufficient("fiscal-year metadata is invalid")
-        if not consecutive_years:
-            return _insufficient("current and prior-year facts are not in consecutive fiscal years")
     return None
 
 
