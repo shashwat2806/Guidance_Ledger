@@ -1,0 +1,282 @@
+{
+  "dataset": {
+    "examples": 37,
+    "path": "evaluation/data/seed.jsonl",
+    "sha256": "b36b67abdace60ba7b48b40bc8280693ef7ac27499db25ac9adeef9d53f4b789"
+  },
+  "errors": [
+    {
+      "id": "synthetic-q2-high-revenue",
+      "kind": "extra",
+      "quote": "up 11% Y/Y"
+    },
+    {
+      "id": "synthetic-q2-high-revenue-flat-band-case",
+      "kind": "extra",
+      "quote": "up 11% Y/Y"
+    },
+    {
+      "id": "synthetic-q2-boundary-inside",
+      "kind": "extra",
+      "quote": "up 11% Y/Y"
+    },
+    {
+      "id": "synthetic-q2-boundary-outside",
+      "kind": "extra",
+      "quote": "up 11% Y/Y"
+    },
+    {
+      "id": "synthetic-q2-precision-demands-closer-match",
+      "kind": "extra",
+      "quote": "up 11% Y/Y"
+    },
+    {
+      "id": "synthetic-q2-growth-too-high",
+      "kind": "extra",
+      "quote": "Revenue of $11.3 billion"
+    },
+    {
+      "id": "synthetic-q2-growth-too-low",
+      "kind": "extra",
+      "quote": "Revenue of $11.3 billion"
+    },
+    {
+      "id": "synthetic-growth-at-the-edge",
+      "kind": "extra",
+      "quote": "Revenue of $10.55 billion"
+    },
+    {
+      "id": "synthetic-historical-supported#1",
+      "kind": "missed",
+      "quote": "compared to $10.2 billion last year"
+    },
+    {
+      "id": "synthetic-historical-wrong-figure#0",
+      "kind": "missed",
+      "quote": "compared to $9.0 billion last year"
+    },
+    {
+      "id": "synthetic-historical-wrong-figure",
+      "kind": "extra",
+      "quote": "Revenue of $11.3 billion"
+    },
+    {
+      "id": "synthetic-historical-no-period#0",
+      "kind": "missed",
+      "quote": "from $10.2 billion"
+    },
+    {
+      "id": "synthetic-historical-no-period",
+      "kind": "extra",
+      "quote": "Revenue rose to $11.3 billion"
+    },
+    {
+      "id": "synthetic-basis-unknown-basis-mismatch",
+      "kind": "extra",
+      "quote": "Non-GAAP revenue was $11.4 billion."
+    },
+    {
+      "id": "synthetic-basis-unknown-basis-match",
+      "kind": "extra",
+      "quote": "Non-GAAP revenue was $11.4 billion."
+    },
+    {
+      "id": "synthetic-basis-explicit-gaap-mismatch",
+      "kind": "extra",
+      "quote": "Non-GAAP revenue was $11.4 billion."
+    },
+    {
+      "id": "synthetic-decline-sign-error#0",
+      "kind": "missed",
+      "quote": "Revenue declined 5% Y/Y"
+    },
+    {
+      "id": "synthetic-decline-sign-error",
+      "kind": "extra",
+      "quote": "Revenue declined 5% Y/Y"
+    },
+    {
+      "id": "synthetic-invented-value#0",
+      "kind": "missed",
+      "quote": "Revenue of $11.3 billion"
+    },
+    {
+      "id": "synthetic-invented-value",
+      "kind": "extra",
+      "quote": "Revenue of $11.3 billion"
+    },
+    {
+      "id": "crm-q1-guidance-met",
+      "kind": "extra",
+      "quote": "Initiates second quarter FY27 revenue guidance of $11.27 billion"
+    },
+    {
+      "id": "crm-q2-guidance-not-yet-reported",
+      "kind": "extra",
+      "quote": "up 11% - 12% Y/Y"
+    },
+    {
+      "id": "crm-q2-full-year-guidance-not-yet-reported",
+      "kind": "extra",
+      "quote": "up 11% - 12% Y/Y"
+    },
+    {
+      "id": "crm-guidance-change-amount#0",
+      "kind": "missed",
+      "quote": "Raises FY27 revenue guidance by $200M"
+    }
+  ],
+  "evaluation_version": "1",
+  "examples": 37,
+  "kind": "extraction",
+  "overall": {
+    "f1": 0.7446808510638298,
+    "fn": 6,
+    "fp": 18,
+    "precision": 0.660377358490566,
+    "recall": 0.8536585365853658,
+    "tp": 35
+  },
+  "per_category": {
+    "boundary": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 7
+    },
+    "contradicted": {
+      "f1": 0.9411764705882353,
+      "fn": 1,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.8888888888888888,
+      "tp": 8
+    },
+    "exceeded": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 2
+    },
+    "extraction_error": {
+      "f1": null,
+      "fn": 3,
+      "fp": 0,
+      "precision": null,
+      "recall": 0.0,
+      "tp": 0
+    },
+    "gaap_non_gaap": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 7
+    },
+    "guidance": {
+      "f1": 0.9523809523809523,
+      "fn": 1,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.9090909090909091,
+      "tp": 10
+    },
+    "historical_comparison": {
+      "f1": 0.5714285714285715,
+      "fn": 3,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.4,
+      "tp": 2
+    },
+    "met": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 4
+    },
+    "missed": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 1
+    },
+    "percentage": {
+      "f1": 0.9473684210526316,
+      "fn": 1,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.9,
+      "tp": 9
+    },
+    "perturbed": {
+      "f1": 0.923076923076923,
+      "fn": 1,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.8571428571428571,
+      "tp": 6
+    },
+    "revenue": {
+      "f1": 0.8947368421052632,
+      "fn": 4,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.8095238095238095,
+      "tp": 17
+    },
+    "supported": {
+      "f1": 0.9600000000000001,
+      "fn": 1,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.9230769230769231,
+      "tp": 12
+    },
+    "table": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 1
+    },
+    "unmatched_prediction": {
+      "f1": null,
+      "fn": 0,
+      "fp": 18,
+      "precision": 0.0,
+      "recall": null,
+      "tp": 0
+    },
+    "unverifiable": {
+      "f1": 0.8421052631578948,
+      "fn": 3,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.7272727272727273,
+      "tp": 8
+    },
+    "verbatim": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 11
+    }
+  },
+  "predicted_claims": 53,
+  "predictions": {
+    "source": "live model run (mode=full)"
+  }
+}

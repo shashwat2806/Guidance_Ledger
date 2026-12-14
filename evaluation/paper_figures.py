@@ -721,6 +721,26 @@ def _trusting_numbers(orig_match):
     return _fn
 
 
+def _metrics_from_eval_result(res: dict) -> dict:
+    s = res["reported"]
+    rows = [r for r in res["rows"] if r["claim_type"] == "reported"]
+    answered = [r for r in rows if r["predicted"] in ("supported", "contradicted")]
+    ans_correct = sum(1 for r in answered if r["predicted"] == r["expected"])
+    return {
+        "total": s["total"],
+        "overall_acc": s["accuracy"] * 100.0,
+        "macro_f1": s["macro_f1"] * 100.0,
+        "coverage": len(answered) / len(rows) * 100.0,
+        "answered_n": len(answered),
+        "answered_acc": (ans_correct / len(answered) * 100.0) if answered else 0.0,
+        "fa_count": len(s["false_accepts"]),
+        "fc_count": len(s["false_contradictions"]),
+        "fa_rate": len(s["false_accepts"]) / s["total"] * 100.0,
+        "fc_rate": len(s["false_contradictions"]) / s["total"] * 100.0,
+        "per_category": s["per_category"],
+    }
+
+
 def _eval_config(examples, use_precision=True, use_period=True, use_numbers=True, use_basis=True):
     orig_check = ve.check_claim
     orig_period = claims_mod.resolve_period
@@ -746,26 +766,17 @@ def _eval_config(examples, use_precision=True, use_period=True, use_numbers=True
         claims_mod.match_claim_numbers = orig_match
         claims_mod.resolve_basis = orig_basis
 
-    s = res["reported"]
-    rows = [r for r in res["rows"] if r["claim_type"] == "reported"]
-    answered = [r for r in rows if r["predicted"] in ("supported", "contradicted")]
-    ans_correct = sum(1 for r in answered if r["predicted"] == r["expected"])
-    return {
-        "total": s["total"],
-        "overall_acc": s["accuracy"] * 100.0,
-        "macro_f1": s["macro_f1"] * 100.0,
-        "coverage": len(answered) / len(rows) * 100.0,
-        "answered_n": len(answered),
-        "answered_acc": (ans_correct / len(answered) * 100.0) if answered else 0.0,
-        "fa_count": len(s["false_accepts"]),
-        "fc_count": len(s["false_contradictions"]),
-        "fa_rate": len(s["false_accepts"]) / s["total"] * 100.0,
-        "fc_rate": len(s["false_contradictions"]) / s["total"] * 100.0,
-        "per_category": s["per_category"],
-    }
+    return _metrics_from_eval_result(res)
 
 
 def compute_live_ablations(examples):
+    from evaluation.baselines import (
+        run_ablation,
+        run_b1_llm_judge,
+        run_b2_regex_exact,
+        run_b3_flat_two_percent,
+    )
+
     incremental = [
         ("0. Unguarded\n(Flat ±2%)", _eval_config(examples, False, False, False, False)),
         ("1. +Precision\nInterval", _eval_config(examples, True, False, False, False)),
@@ -774,13 +785,33 @@ def compute_live_ablations(examples):
         ("4. +Basis Guard\n(Full System)", _eval_config(examples, True, True, True, True)),
     ]
     ablations = [
-        ("Unguarded\nBaseline", _eval_config(examples, False, False, False, False)),
-        ("Legacy Verifier\n(Flat ±2%)", _eval_config(examples, False, True, True, True)),
-        ("No Basis\nGuard", _eval_config(examples, True, True, True, False)),
-        ("No Period\nResolution", _eval_config(examples, True, False, True, True)),
-        ("Unverified\nLLM Numbers", _eval_config(examples, True, True, False, True)),
-        ("GuidanceLedger\n(Full System)", _eval_config(examples, True, True, True, True)),
+        ("B2: Regex\nExact", _metrics_from_eval_result(run_b2_regex_exact(examples))),
     ]
+    b1_path = Path(__file__).resolve().parent / "b1_verdicts.json"
+    if b1_path.exists():
+        preds = json.loads(b1_path.read_text(encoding="utf-8"))
+        expected_ids = [
+            f"{ex['id']}#{i}"
+            for ex in examples
+            for i, c in enumerate(ex["claims"])
+            if c.get("in_scope", True)
+        ]
+        if expected_ids and all(cid in preds for cid in expected_ids):
+            ablations.append(
+                (
+                    "B1: LLM Judge\n(Gemini 3.5 FL)",
+                    _metrics_from_eval_result(run_b1_llm_judge(examples, predictions=preds)),
+                )
+            )
+    ablations.extend(
+        [
+            ("B3: Legacy\nFlat ±2%", _metrics_from_eval_result(run_b3_flat_two_percent(examples))),
+            ("No Basis\nGuard", _metrics_from_eval_result(run_ablation(examples, "basis"))),
+            ("No Period\nResolution", _metrics_from_eval_result(run_ablation(examples, "period"))),
+            ("No Number\nCheck", _metrics_from_eval_result(run_ablation(examples, "numbers"))),
+            ("GuidanceLedger\n(Full System)", _metrics_from_eval_result(evaluate_verification(examples))),
+        ]
+    )
     return incremental, ablations
 
 
@@ -864,7 +895,7 @@ def figure_7_baseline_comparison(ablations, out_dir: Path):
     x = np.arange(len(names))
     width = 0.26
 
-    fig, ax = plt.subplots(figsize=(10.2, 4.5))
+    fig, ax = plt.subplots(figsize=(11.0, 4.7))
     b1 = ax.bar(x - width, acc, width, label="Overall Accuracy (%)", color=PALETTE["navy"], edgecolor="#111111")
     b2 = ax.bar(x, fa, width, label="False-Accept Rate (%)", color=PALETTE["red"], edgecolor="#111111", hatch="//")
     b3 = ax.bar(x + width, fc, width, label="False-Contradiction Rate (%)", color=PALETTE["amber"], edgecolor="#111111", hatch="..")
@@ -874,23 +905,23 @@ def figure_7_baseline_comparison(ablations, out_dir: Path):
             h = bar.get_height()
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
-                h + 1.3,
+                h + 1.4,
                 f"{h:.1f}%",
                 ha="center",
                 va="bottom",
-                fontsize=7.3,
+                fontsize=7.0,
                 fontweight="bold",
             )
 
     ax.set_xticks(x)
-    ax.set_xticklabels(names, fontsize=8.2)
+    ax.set_xticklabels(names, fontsize=8.0, fontweight="bold")
     ax.set_ylim(0, 114)
     ax.set_ylabel("Percentage of Reported Claims (%)", fontweight="bold")
-    ax.set_title("Ablation & Baseline Comparison on Reported Claim Verification (Seed Benchmark, N=30)", loc="left")
+    ax.set_title("Baseline & Ablation Comparison on Reported Claim Verification (Seed Benchmark, N=30)", loc="left", pad=28)
     ax.grid(axis="y", linestyle=":", alpha=0.55)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=True)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, frameon=True, facecolor="white")
 
     fig.tight_layout()
     return _save_fig(fig, out_dir, "fig7_baseline_comparison")
@@ -969,6 +1000,9 @@ def _load_guidance_items(runs_dir: Path | None):
 
 
 def figure_8_guidance_ledger(out_dir: Path, runs_dir: Path | None = None):
+    if runs_dir and runs_dir.exists() and sorted(runs_dir.glob("*.json")):
+        return _figure_8_live_multicompany(out_dir, runs_dir)
+
     items, source_desc = _load_guidance_items(runs_dir)
 
     # Split into Quarterly (near $11B) and Annual/Other (near $46B) if both scales exist
@@ -1054,6 +1088,182 @@ def figure_8_guidance_ledger(out_dir: Path, runs_dir: Path | None = None):
     fig.suptitle(f"Guidance Ledger: {source_desc}", fontsize=10.6, fontweight="bold", y=0.995)
     fig.tight_layout()
     return _save_fig(fig, out_dir, "fig8_guidance_ledger")
+
+
+def _figure_8_live_multicompany(out_dir: Path, runs_dir: Path):
+    """Plot live multi-company guidance ledger outcomes and tracked examples from cache/runs/*.json."""
+    from collections import Counter
+
+    runs = []
+    for p in sorted(runs_dir.glob("*.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if d.get("guidance"):
+            runs.append(d)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.7), gridspec_kw={"width_ratios": [1.0, 1.2]})
+    fig.patch.set_facecolor("white")
+
+    # Panel A: Company-wise guidance outcomes stacked horizontal bar
+    tickers = [d["ticker"] for d in runs][::-1]
+    counts = {d["ticker"]: Counter(g["outcome"] for g in d["guidance"]) for d in runs}
+    y = np.arange(len(tickers))
+    met = np.array([counts[t].get("met", 0) + counts[t].get("exceeded", 0) for t in tickers])
+    supd = np.array([counts[t].get("withdrawn_superseded", 0) for t in tickers])
+    insuf = np.array([counts[t].get("insufficient_evidence", 0) for t in tickers])
+
+    ax1.barh(y, met, color=PALETTE["teal"], edgecolor="#111111", label="Met / Exceeded")
+    ax1.barh(y, supd, left=met, color=PALETTE["blue"], edgecolor="#111111", hatch="//", label="Withdrawn / Superseded")
+    ax1.barh(y, insuf, left=met + supd, color=PALETTE["amber"], edgecolor="#111111", hatch="..", label="Pending / Insufficient Evidence")
+
+    totals = met + supd + insuf
+    for yi, tot in zip(y, totals):
+        ax1.text(tot + 0.8, yi, f"{tot}", va="center", ha="left", fontsize=8.0, fontweight="bold")
+
+    ax1.set_yticks(y)
+    ax1.set_yticklabels(tickers, fontsize=8.6, fontweight="bold")
+    ax1.set_xlim(0, max(totals) + 8)
+    ax1.set_xlabel("Tracked Guidance Statements", fontweight="bold")
+    ax1.set_title("A. Company-Wise Guidance Ledger (Live, N=92)", loc="left", pad=12)
+    ax1.grid(axis="x", linestyle=":", alpha=0.55)
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+    ax1.legend(loc="lower right", fontsize=7.6, frameon=True, facecolor="white")
+
+    # Panel B: Highlighted longitudinal guidance trajectories (Met & Superseded cases)
+    highlights = []
+    for d in runs:
+        t = d["ticker"]
+        for g in d["guidance"]:
+            if g["outcome"] in ("met", "exceeded", "missed", "withdrawn_superseded"):
+                highlights.append((t, g))
+    # Sort chronologically by ticker, covers, issued
+    highlights = sorted(
+        highlights,
+        key=lambda x: (x[0], x[1]["guidance"].get("guided_period_end") or "", x[1]["guidance"].get("issued_in_period_ending") or ""),
+    )[:8][::-1]
+
+    yh = np.arange(len(highlights))
+    color_map = {"met": PALETTE["teal"], "withdrawn_superseded": PALETTE["blue"], "exceeded": PALETTE["navy"], "missed": PALETTE["red"]}
+    for yi, (t, g) in zip(yh, highlights):
+        gd = g["guidance"]
+        outc = g["outcome"]
+        col = color_map.get(outc, PALETTE["gray_dark"])
+        cov = gd.get("guided_period_end") or "?"
+        iss = gd.get("issued_in_period_ending") or "?"
+        metric = gd.get("metric")
+        lo, hi = gd.get("low"), gd.get("high")
+        if metric == "revenue" and lo is not None:
+            rng_txt = f"${lo/1e9:.2f}B–${hi/1e9:.2f}B"
+        elif metric == "revenue_growth" and lo is not None:
+            rng_txt = f"{lo:.0f}%–{hi:.0f}% Y/Y"
+        else:
+            rng_txt = "—"
+        status_txt = "MET" if outc == "met" else "SUPERSEDED"
+        ax2.barh(yi, 1.0, height=0.58, color=col, alpha=0.18, edgecolor=col, linewidth=1.2)
+        ax2.text(0.03, yi, f"{t} | Covers {cov} (Issued {iss})", va="center", ha="left", fontsize=7.6, fontweight="bold", color="#111111")
+        ax2.text(0.97, yi, f"{rng_txt}  [{status_txt}]", va="center", ha="right", fontsize=7.6, fontweight="bold", color=col)
+
+    ax2.set_yticks([])
+    ax2.set_xticks([])
+    ax2.set_xlim(0, 1.0)
+    ax2.set_ylim(-0.6, len(highlights) - 0.4)
+    ax2.set_title("B. Verified Met & Superseded Guidance Chains (CRM & CSCO)", loc="left", pad=24)
+    for sp in ("top", "right", "bottom", "left"):
+        ax2.spines[sp].set_visible(False)
+
+    fig.suptitle("Live Multi-Company Guidance Ledger Across 58 Real SEC 8-K Releases (gemini-3.5-flash-lite)", fontsize=10.6, fontweight="bold", y=1.01)
+    fig.tight_layout(w_pad=1.6)
+    return _save_fig(fig, out_dir, "fig8_guidance_ledger")
+
+
+def figure_11_live_12company_audit(out_dir: Path, runs_dir: Path):
+    """Plot live 12-company, 58-release audit results from cache/runs/*.json."""
+    runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(runs_dir.glob("*.json"))]
+    if not runs:
+        return None
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 5.2), gridspec_kw={"width_ratios": [1.35, 1.0]})
+    fig.patch.set_facecolor("white")
+
+    # Sort by total reported cards descending
+    runs_sorted = sorted(runs, key=lambda d: len(d["cards"]))
+    tickers = [f"{d['ticker']} ({d['run']['releases_processed']} rel.)" for d in runs_sorted]
+    sup = np.array([d["run"]["reported_claims"].get("supported", 0) for d in runs_sorted])
+    con = np.array([d["run"]["reported_claims"].get("contradicted", 0) for d in runs_sorted])
+    ins = np.array([d["run"]["reported_claims"].get("insufficient_evidence", 0) for d in runs_sorted])
+    y = np.arange(len(runs_sorted))
+
+    ax1.barh(y, sup, color=PALETTE["teal"], edgecolor="#111111", label=f"Supported ({sup.sum()})")
+    ax1.barh(y, con, left=sup, color=PALETTE["red"], edgecolor="#111111", hatch="//", label=f"Contradicted ({con.sum()})")
+    ax1.barh(y, ins, left=sup + con, color=PALETTE["amber"], edgecolor="#111111", hatch="..", label=f"Insufficient Evidence ({ins.sum()})")
+
+    totals = sup + con + ins
+    for yi, tot in zip(y, totals):
+        ax1.text(tot + 0.9, yi, f"{tot}", va="center", ha="left", fontsize=8.0, fontweight="bold")
+
+    ax1.set_yticks(y)
+    ax1.set_yticklabels(tickers, fontsize=8.2, fontweight="bold")
+    ax1.set_xlim(0, max(totals) + 9)
+    ax1.set_xlabel("Reported Revenue Claims Verified", fontweight="bold")
+    ax1.set_title("A. Per-Company Reported Claim Verdicts (12 Companies, 58 Releases)", loc="left", pad=26)
+    ax1.grid(axis="x", linestyle=":", alpha=0.55)
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+    ax1.legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=3, fontsize=7.6, frameon=True)
+
+    # Panel B: Aggregate Corpus Verdict & Guidance Breakdown
+    rep_tot = int(sup.sum() + con.sum() + ins.sum())
+    gui_met = sum(d["run"]["guidance"].get("met", 0) for d in runs)
+    gui_supd = sum(d["run"]["guidance"].get("withdrawn_superseded", 0) for d in runs)
+    gui_ins = sum(d["run"]["guidance"].get("insufficient_evidence", 0) for d in runs)
+    gui_tot = gui_met + gui_supd + gui_ins
+
+    cats = [
+        "Rep: Supported",
+        "Rep: Contradicted",
+        "Rep: Abstained (Insuf.)",
+        "Gui: Met",
+        "Gui: Superseded",
+        "Gui: Pending / Insuf.",
+    ][::-1]
+    vals = [int(sup.sum()), int(con.sum()), int(ins.sum()), gui_met, gui_supd, gui_ins][::-1]
+    cols = [PALETTE["teal"], PALETTE["red"], PALETTE["amber"], PALETTE["teal"], PALETTE["blue"], PALETTE["amber"]][::-1]
+    hatches = ["", "//", "..", "", "//", ".."][::-1]
+    pcts = [
+        sup.sum() / rep_tot * 100,
+        con.sum() / rep_tot * 100,
+        ins.sum() / rep_tot * 100,
+        gui_met / max(gui_tot, 1) * 100,
+        gui_supd / max(gui_tot, 1) * 100,
+        gui_ins / max(gui_tot, 1) * 100,
+    ][::-1]
+
+    yb = np.arange(len(cats))
+    bars = ax2.barh(yb, vals, color=cols, edgecolor="#111111")
+    for bar, h in zip(bars, hatches):
+        if h:
+            bar.set_hatch(h)
+    for yi, v, p in zip(yb, vals, pcts):
+        ax2.text(v + 4, yi, f"{v} ({p:.1f}%)", va="center", ha="left", fontsize=8.0, fontweight="bold")
+
+    ax2.set_yticks(yb)
+    ax2.set_yticklabels(cats, fontsize=8.2, fontweight="bold")
+    ax2.set_xlim(0, max(vals) + 65)
+    ax2.set_xlabel("Claim Count", fontweight="bold")
+    ax2.set_title(f"B. Corpus Breakdown ({rep_tot} Reported, {gui_tot} Guidance, 0 Failed)", loc="left", pad=26)
+    ax2.grid(axis="x", linestyle=":", alpha=0.55)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+
+    total_extracted = sum(d["run"]["claims_extracted"] for d in runs)
+    fig.suptitle(
+        f"Live Multi-Company SEC Audit: 12 Companies, 58 Releases, {total_extracted} Claims Extracted (gemini-3.5-flash-lite, temp=0)",
+        fontsize=10.6,
+        fontweight="bold",
+        y=1.01,
+    )
+    fig.tight_layout(w_pad=2.0)
+    return _save_fig(fig, out_dir, "fig11_live_12company_audit")
 
 
 # ---------------------------------------------------------------------------
@@ -1168,7 +1378,7 @@ def figure_9_evidence_card(out_dir: Path):
 # Figure 10a & 10b: Standalone Result Comparison Charts (White Background)
 # ---------------------------------------------------------------------------
 def figure_10a_variant_comparison(ablations, out_dir: Path):
-    fig, ax = plt.subplots(figsize=(7.8, 4.8))
+    fig, ax = plt.subplots(figsize=(8.4, 5.2))
     fig.patch.set_facecolor("white")
     ax.set_facecolor("white")
 
@@ -1189,10 +1399,10 @@ def figure_10a_variant_comparison(ablations, out_dir: Path):
             ax.text(w + 1.2, bar.get_y() + bar.get_height() / 2, f"{w:.1f}%", va="center", ha="left", fontsize=7.6, fontweight="bold")
 
     ax.set_yticks(y)
-    ax.set_yticklabels([n.replace("\n", " ") for n in names], fontsize=8.4, fontweight="bold")
-    ax.set_xlim(0, 117)
+    ax.set_yticklabels([n.replace("\n", " ") for n in names], fontsize=8.3, fontweight="bold")
+    ax.set_xlim(0, 118)
     ax.set_xlabel("Score (%)", fontweight="bold")
-    ax.set_title("System Variant Comparison: Overall, Macro F1 & Selective Accuracy (N=30)", loc="left", pad=28)
+    ax.set_title("System & Baseline Comparison: Overall, Macro F1 & Selective Accuracy (N=30)", loc="left", pad=28)
     ax.grid(axis="x", linestyle=":", alpha=0.55)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -1203,13 +1413,15 @@ def figure_10a_variant_comparison(ablations, out_dir: Path):
 
 
 def figure_10b_category_comparison(ablations, out_dir: Path):
-    fig, ax = plt.subplots(figsize=(8.0, 5.1))
+    fig, ax = plt.subplots(figsize=(8.2, 5.2))
     fig.patch.set_facecolor("white")
     ax.set_facecolor("white")
 
     by_name = {n: d for n, d in ablations}
-    ung = by_name["Unguarded\nBaseline"]["per_category"]
-    flat = by_name["Legacy Verifier\n(Flat ±2%)"]["per_category"]
+    base_key = "B1: LLM Judge\n(Gemini 3.5 FL)" if "B1: LLM Judge\n(Gemini 3.5 FL)" in by_name else "B2: Regex\nExact"
+    base_label = "B1: LLM Judge (Gemini 3.5 FL)" if "B1" in base_key else "B2: Regex Exact"
+    base = by_name[base_key]["per_category"]
+    flat = by_name["B3: Legacy\nFlat ±2%"]["per_category"]
     full = by_name["GuidanceLedger\n(Full System)"]["per_category"]
 
     categories = [
@@ -1226,11 +1438,11 @@ def figure_10b_category_comparison(ablations, out_dir: Path):
     hc = 0.25
     v_full = [full[k]["accuracy"] * 100.0 for k, _ in categories]
     v_flat = [flat[k]["accuracy"] * 100.0 for k, _ in categories]
-    v_ung = [ung[k]["accuracy"] * 100.0 for k, _ in categories]
+    v_base = [base[k]["accuracy"] * 100.0 for k, _ in categories]
 
     c1 = ax.barh(yc + hc, v_full, hc, label="GuidanceLedger (Full)", color=PALETTE["teal"], edgecolor="#111111")
-    c2 = ax.barh(yc, v_flat, hc, label="Legacy Flat ±2%", color=PALETTE["amber"], edgecolor="#111111", hatch="//")
-    c3 = ax.barh(yc - hc, v_ung, hc, label="Unguarded Baseline", color=PALETTE["red"], edgecolor="#111111", hatch="..")
+    c2 = ax.barh(yc, v_flat, hc, label="B3: Legacy Flat ±2%", color=PALETTE["amber"], edgecolor="#111111", hatch="//")
+    c3 = ax.barh(yc - hc, v_base, hc, label=base_label, color=PALETTE["red"], edgecolor="#111111", hatch="..")
 
     for bars in (c1, c2, c3):
         for bar in bars:
@@ -1685,6 +1897,10 @@ def generate_all(out_dir: Path, runs_dir: Path | None = None):
         figure_10b_category_comparison(ablations, out_dir),
         figure_visual_overview_flowchart(out_dir),
     ]
+    if runs_dir and runs_dir.exists() and sorted(runs_dir.glob("*.json")):
+        fig11 = figure_11_live_12company_audit(out_dir, runs_dir)
+        if fig11 is not None:
+            outputs.append(fig11)
     return {"dataset_sha256": digest, "figures": outputs}
 
 

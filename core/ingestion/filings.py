@@ -4,7 +4,9 @@ from core.ingestion.sec_client import SECClient
 
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
 INDEX_URL = "https://www.sec.gov/Archives/edgar/data/{cik_no_zeros}/{accn_no_dashes}/index.json"
-EXHIBIT_99_PATTERN = re.compile(r"ex.*99", re.IGNORECASE)
+EXHIBIT_99_PATTERN = re.compile(r"ex.*99|x99\d|99[-_.]?1", re.IGNORECASE)
+ALT_PRESS_RELEASE_PATTERN = re.compile(r"(?:^|[-_\d])(?:pr|er)\.|^erq\d|earningsrelease", re.IGNORECASE)
+HTML_TEXT_EXTENSIONS = (".htm", ".html", ".txt")
 
 
 def fetch_filings(cik, client=None):
@@ -44,7 +46,14 @@ def fetch_filing_documents(cik, accession_number, client=None):
 
 
 def find_press_release_exhibit(documents):
-    candidates = [d for d in documents if EXHIBIT_99_PATTERN.search(d.get("name", ""))]
+    text_docs = [
+        d for d in documents
+        if str(d.get("name", "")).lower().endswith(HTML_TEXT_EXTENSIONS)
+        and "-index" not in str(d.get("name", "")).lower()
+    ]
+    candidates = [d for d in text_docs if EXHIBIT_99_PATTERN.search(d.get("name", ""))]
+    if not candidates:
+        candidates = [d for d in text_docs if ALT_PRESS_RELEASE_PATTERN.search(d.get("name", ""))]
     if not candidates:
         return None
     largest = max(candidates, key=lambda d: int(d.get("size") or 0))

@@ -2,7 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 
-PROVENANCE = ("verbatim_quote_reconstructed_context", "synthetic_perturbation", "synthetic")
+PROVENANCE = ("real", "verbatim_quote_reconstructed_context", "synthetic_perturbation", "synthetic")
 CLAIM_TYPES = ("reported", "guidance")
 METRICS = ("revenue", "revenue_growth")
 REPORTED_LABELS = ("supported", "contradicted", "insufficient_evidence", "dropped")

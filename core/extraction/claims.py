@@ -122,6 +122,8 @@ def call_settings():
 def request_claims(text, model=None, max_retries=3, sleep=None):
     model = model or configured_model()
     kwargs = _call_kwargs()
+    if "temperature" in kwargs and str(model).startswith("gemini/"):
+        kwargs["allowed_openai_params"] = ["temperature"]
     prompt = EXTRACTION_PROMPT.format(text=text)
     validation_error = None
     last_error = None

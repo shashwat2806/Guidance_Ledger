@@ -1,0 +1,1864 @@
+{
+  "dataset": {
+    "examples": 37,
+    "path": "C:\\Users\\anura\\Documents\\Sashwat\\evaluation\\data\\seed.jsonl",
+    "sha256": "b36b67abdace60ba7b48b40bc8280693ef7ac27499db25ac9adeef9d53f4b789"
+  },
+  "systems": {
+    "ablate_no_basis": {
+      "guidance": {
+        "accuracy": 0.9090909090909091,
+        "confusion_matrix": {
+          "dropped": {
+            "dropped": 1,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 0
+          },
+          "exceeded": {
+            "dropped": 0,
+            "exceeded": 2,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 0
+          },
+          "insufficient_evidence": {
+            "dropped": 0,
+            "exceeded": 1,
+            "insufficient_evidence": 2,
+            "met": 0,
+            "missed": 0
+          },
+          "met": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 4,
+            "missed": 0
+          },
+          "missed": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 1
+          }
+        },
+        "false_accepts": 0,
+        "false_contradictions": 0,
+        "macro_f1": 0.9199999999999999,
+        "per_category": {
+          "boundary": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "exceeded": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "extraction_error": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "gaap_non_gaap": {
+            "accuracy": 0.0,
+            "claims": 1,
+            "correct": 0
+          },
+          "guidance": {
+            "accuracy": 0.9090909090909091,
+            "claims": 11,
+            "correct": 10
+          },
+          "met": {
+            "accuracy": 1.0,
+            "claims": 4,
+            "correct": 4
+          },
+          "missed": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "percentage": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "perturbed": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "table": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "unverifiable": {
+            "accuracy": 0.6666666666666666,
+            "claims": 3,
+            "correct": 2
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          }
+        },
+        "per_class": {
+          "dropped": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0,
+            "support": 1
+          },
+          "exceeded": {
+            "f1": 0.8,
+            "precision": 0.6666666666666666,
+            "predicted": 3,
+            "recall": 1.0,
+            "support": 2
+          },
+          "insufficient_evidence": {
+            "f1": 0.8,
+            "precision": 1.0,
+            "predicted": 2,
+            "recall": 0.6666666666666666,
+            "support": 3
+          },
+          "met": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 4,
+            "recall": 1.0,
+            "support": 4
+          },
+          "missed": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0,
+            "support": 1
+          }
+        },
+        "total": 11
+      },
+      "reported": {
+        "accuracy": 0.8666666666666667,
+        "confusion_matrix": {
+          "contradicted": {
+            "contradicted": 9,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "dropped": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "insufficient_evidence": {
+            "contradicted": 2,
+            "dropped": 0,
+            "insufficient_evidence": 4,
+            "supported": 2
+          },
+          "supported": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 13
+          }
+        },
+        "false_accepts": 2,
+        "false_contradictions": 2,
+        "macro_f1": 0.8317460317460318,
+        "per_category": {
+          "boundary": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "contradicted": {
+            "accuracy": 1.0,
+            "claims": 9,
+            "correct": 9
+          },
+          "extraction_error": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "gaap_non_gaap": {
+            "accuracy": 0.3333333333333333,
+            "claims": 6,
+            "correct": 2
+          },
+          "historical_comparison": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "percentage": {
+            "accuracy": 1.0,
+            "claims": 9,
+            "correct": 9
+          },
+          "perturbed": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "revenue": {
+            "accuracy": 0.8095238095238095,
+            "claims": 21,
+            "correct": 17
+          },
+          "supported": {
+            "accuracy": 1.0,
+            "claims": 13,
+            "correct": 13
+          },
+          "unverifiable": {
+            "accuracy": 0.5,
+            "claims": 8,
+            "correct": 4
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 6,
+            "correct": 6
+          }
+        },
+        "per_class": {
+          "contradicted": {
+            "f1": 0.9,
+            "precision": 0.8181818181818182,
+            "predicted": 11,
+            "recall": 1.0,
+            "support": 9
+          },
+          "dropped": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": null,
+            "support": 0
+          },
+          "insufficient_evidence": {
+            "f1": 0.6666666666666666,
+            "precision": 1.0,
+            "predicted": 4,
+            "recall": 0.5,
+            "support": 8
+          },
+          "supported": {
+            "f1": 0.9285714285714286,
+            "precision": 0.8666666666666667,
+            "predicted": 15,
+            "recall": 1.0,
+            "support": 13
+          }
+        },
+        "total": 30
+      }
+    },
+    "ablate_no_numbers": {
+      "guidance": {
+        "accuracy": 1.0,
+        "confusion_matrix": {
+          "dropped": {
+            "dropped": 1,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 0
+          },
+          "exceeded": {
+            "dropped": 0,
+            "exceeded": 2,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 0
+          },
+          "insufficient_evidence": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 3,
+            "met": 0,
+            "missed": 0
+          },
+          "met": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 4,
+            "missed": 0
+          },
+          "missed": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 1
+          }
+        },
+        "false_accepts": 0,
+        "false_contradictions": 0,
+        "macro_f1": 1.0,
+        "per_category": {
+          "boundary": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "exceeded": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "extraction_error": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "gaap_non_gaap": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "guidance": {
+            "accuracy": 1.0,
+            "claims": 11,
+            "correct": 11
+          },
+          "met": {
+            "accuracy": 1.0,
+            "claims": 4,
+            "correct": 4
+          },
+          "missed": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "percentage": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "perturbed": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "table": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "unverifiable": {
+            "accuracy": 1.0,
+            "claims": 3,
+            "correct": 3
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          }
+        },
+        "per_class": {
+          "dropped": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0,
+            "support": 1
+          },
+          "exceeded": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 2,
+            "recall": 1.0,
+            "support": 2
+          },
+          "insufficient_evidence": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 3,
+            "recall": 1.0,
+            "support": 3
+          },
+          "met": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 4,
+            "recall": 1.0,
+            "support": 4
+          },
+          "missed": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0,
+            "support": 1
+          }
+        },
+        "total": 11
+      },
+      "reported": {
+        "accuracy": 0.9333333333333333,
+        "confusion_matrix": {
+          "contradicted": {
+            "contradicted": 9,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "dropped": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "insufficient_evidence": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 6,
+            "supported": 2
+          },
+          "supported": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 13
+          }
+        },
+        "false_accepts": 2,
+        "false_contradictions": 0,
+        "macro_f1": 0.9285714285714285,
+        "per_category": {
+          "boundary": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "contradicted": {
+            "accuracy": 1.0,
+            "claims": 9,
+            "correct": 9
+          },
+          "extraction_error": {
+            "accuracy": 0.0,
+            "claims": 2,
+            "correct": 0
+          },
+          "gaap_non_gaap": {
+            "accuracy": 1.0,
+            "claims": 6,
+            "correct": 6
+          },
+          "historical_comparison": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "percentage": {
+            "accuracy": 0.8888888888888888,
+            "claims": 9,
+            "correct": 8
+          },
+          "perturbed": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "revenue": {
+            "accuracy": 0.9523809523809523,
+            "claims": 21,
+            "correct": 20
+          },
+          "supported": {
+            "accuracy": 1.0,
+            "claims": 13,
+            "correct": 13
+          },
+          "unverifiable": {
+            "accuracy": 0.75,
+            "claims": 8,
+            "correct": 6
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 6,
+            "correct": 6
+          }
+        },
+        "per_class": {
+          "contradicted": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 9,
+            "recall": 1.0,
+            "support": 9
+          },
+          "dropped": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": null,
+            "support": 0
+          },
+          "insufficient_evidence": {
+            "f1": 0.8571428571428571,
+            "precision": 1.0,
+            "predicted": 6,
+            "recall": 0.75,
+            "support": 8
+          },
+          "supported": {
+            "f1": 0.9285714285714286,
+            "precision": 0.8666666666666667,
+            "predicted": 15,
+            "recall": 1.0,
+            "support": 13
+          }
+        },
+        "total": 30
+      }
+    },
+    "ablate_no_period": {
+      "guidance": {
+        "accuracy": 1.0,
+        "confusion_matrix": {
+          "dropped": {
+            "dropped": 1,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 0
+          },
+          "exceeded": {
+            "dropped": 0,
+            "exceeded": 2,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 0
+          },
+          "insufficient_evidence": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 3,
+            "met": 0,
+            "missed": 0
+          },
+          "met": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 4,
+            "missed": 0
+          },
+          "missed": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 1
+          }
+        },
+        "false_accepts": 0,
+        "false_contradictions": 0,
+        "macro_f1": 1.0,
+        "per_category": {
+          "boundary": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "exceeded": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "extraction_error": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "gaap_non_gaap": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "guidance": {
+            "accuracy": 1.0,
+            "claims": 11,
+            "correct": 11
+          },
+          "met": {
+            "accuracy": 1.0,
+            "claims": 4,
+            "correct": 4
+          },
+          "missed": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "percentage": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "perturbed": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "table": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "unverifiable": {
+            "accuracy": 1.0,
+            "claims": 3,
+            "correct": 3
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          }
+        },
+        "per_class": {
+          "dropped": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0,
+            "support": 1
+          },
+          "exceeded": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 2,
+            "recall": 1.0,
+            "support": 2
+          },
+          "insufficient_evidence": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 3,
+            "recall": 1.0,
+            "support": 3
+          },
+          "met": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 4,
+            "recall": 1.0,
+            "support": 4
+          },
+          "missed": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0,
+            "support": 1
+          }
+        },
+        "total": 11
+      },
+      "reported": {
+        "accuracy": 0.9,
+        "confusion_matrix": {
+          "contradicted": {
+            "contradicted": 9,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "dropped": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "insufficient_evidence": {
+            "contradicted": 1,
+            "dropped": 0,
+            "insufficient_evidence": 7,
+            "supported": 0
+          },
+          "supported": {
+            "contradicted": 2,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 11
+          }
+        },
+        "false_accepts": 0,
+        "false_contradictions": 3,
+        "macro_f1": 0.9023809523809524,
+        "per_category": {
+          "boundary": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "contradicted": {
+            "accuracy": 1.0,
+            "claims": 9,
+            "correct": 9
+          },
+          "extraction_error": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "gaap_non_gaap": {
+            "accuracy": 1.0,
+            "claims": 6,
+            "correct": 6
+          },
+          "historical_comparison": {
+            "accuracy": 0.4,
+            "claims": 5,
+            "correct": 2
+          },
+          "percentage": {
+            "accuracy": 1.0,
+            "claims": 9,
+            "correct": 9
+          },
+          "perturbed": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "revenue": {
+            "accuracy": 0.8571428571428571,
+            "claims": 21,
+            "correct": 18
+          },
+          "supported": {
+            "accuracy": 0.8461538461538461,
+            "claims": 13,
+            "correct": 11
+          },
+          "unverifiable": {
+            "accuracy": 0.875,
+            "claims": 8,
+            "correct": 7
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 6,
+            "correct": 6
+          }
+        },
+        "per_class": {
+          "contradicted": {
+            "f1": 0.8571428571428571,
+            "precision": 0.75,
+            "predicted": 12,
+            "recall": 1.0,
+            "support": 9
+          },
+          "dropped": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": null,
+            "support": 0
+          },
+          "insufficient_evidence": {
+            "f1": 0.9333333333333333,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 0.875,
+            "support": 8
+          },
+          "supported": {
+            "f1": 0.9166666666666666,
+            "precision": 1.0,
+            "predicted": 11,
+            "recall": 0.8461538461538461,
+            "support": 13
+          }
+        },
+        "total": 30
+      }
+    },
+    "b1_llm_judge": {
+      "guidance": {
+        "accuracy": 0.8181818181818182,
+        "confusion_matrix": {
+          "dropped": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 1,
+            "met": 0,
+            "missed": 0
+          },
+          "exceeded": {
+            "dropped": 0,
+            "exceeded": 2,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 0
+          },
+          "insufficient_evidence": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 3,
+            "met": 0,
+            "missed": 0
+          },
+          "met": {
+            "dropped": 0,
+            "exceeded": 1,
+            "insufficient_evidence": 0,
+            "met": 3,
+            "missed": 0
+          },
+          "missed": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 1
+          }
+        },
+        "false_accepts": 0,
+        "false_contradictions": 0,
+        "macro_f1": 0.8785714285714286,
+        "per_category": {
+          "boundary": {
+            "accuracy": 0.5,
+            "claims": 2,
+            "correct": 1
+          },
+          "exceeded": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "extraction_error": {
+            "accuracy": 0.0,
+            "claims": 1,
+            "correct": 0
+          },
+          "gaap_non_gaap": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "guidance": {
+            "accuracy": 0.8181818181818182,
+            "claims": 11,
+            "correct": 9
+          },
+          "met": {
+            "accuracy": 0.75,
+            "claims": 4,
+            "correct": 3
+          },
+          "missed": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "percentage": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "perturbed": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "table": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "unverifiable": {
+            "accuracy": 1.0,
+            "claims": 3,
+            "correct": 3
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          }
+        },
+        "per_class": {
+          "dropped": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 1
+          },
+          "exceeded": {
+            "f1": 0.8,
+            "precision": 0.6666666666666666,
+            "predicted": 3,
+            "recall": 1.0,
+            "support": 2
+          },
+          "insufficient_evidence": {
+            "f1": 0.8571428571428571,
+            "precision": 0.75,
+            "predicted": 4,
+            "recall": 1.0,
+            "support": 3
+          },
+          "met": {
+            "f1": 0.8571428571428571,
+            "precision": 1.0,
+            "predicted": 3,
+            "recall": 0.75,
+            "support": 4
+          },
+          "missed": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0,
+            "support": 1
+          }
+        },
+        "total": 11
+      },
+      "reported": {
+        "accuracy": 0.4666666666666667,
+        "confusion_matrix": {
+          "contradicted": {
+            "contradicted": 1,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 8
+          },
+          "dropped": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "insufficient_evidence": {
+            "contradicted": 1,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 7
+          },
+          "supported": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 13
+          }
+        },
+        "false_accepts": 15,
+        "false_contradictions": 1,
+        "macro_f1": 0.4079822616407982,
+        "per_category": {
+          "boundary": {
+            "accuracy": 0.4,
+            "claims": 5,
+            "correct": 2
+          },
+          "contradicted": {
+            "accuracy": 0.1111111111111111,
+            "claims": 9,
+            "correct": 1
+          },
+          "extraction_error": {
+            "accuracy": 0.0,
+            "claims": 2,
+            "correct": 0
+          },
+          "gaap_non_gaap": {
+            "accuracy": 0.16666666666666666,
+            "claims": 6,
+            "correct": 1
+          },
+          "historical_comparison": {
+            "accuracy": 0.6,
+            "claims": 5,
+            "correct": 3
+          },
+          "percentage": {
+            "accuracy": 0.5555555555555556,
+            "claims": 9,
+            "correct": 5
+          },
+          "perturbed": {
+            "accuracy": 0.2,
+            "claims": 5,
+            "correct": 1
+          },
+          "revenue": {
+            "accuracy": 0.42857142857142855,
+            "claims": 21,
+            "correct": 9
+          },
+          "supported": {
+            "accuracy": 1.0,
+            "claims": 13,
+            "correct": 13
+          },
+          "unverifiable": {
+            "accuracy": 0.0,
+            "claims": 8,
+            "correct": 0
+          },
+          "verbatim": {
+            "accuracy": 0.8333333333333334,
+            "claims": 6,
+            "correct": 5
+          }
+        },
+        "per_class": {
+          "contradicted": {
+            "f1": 0.1818181818181818,
+            "precision": 0.5,
+            "predicted": 2,
+            "recall": 0.1111111111111111,
+            "support": 9
+          },
+          "dropped": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": null,
+            "support": 0
+          },
+          "insufficient_evidence": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 8
+          },
+          "supported": {
+            "f1": 0.6341463414634146,
+            "precision": 0.4642857142857143,
+            "predicted": 28,
+            "recall": 1.0,
+            "support": 13
+          }
+        },
+        "total": 30
+      }
+    },
+    "b2_regex_exact": {
+      "guidance": {
+        "accuracy": 0.2727272727272727,
+        "confusion_matrix": {
+          "dropped": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 1,
+            "met": 0,
+            "missed": 0
+          },
+          "exceeded": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 2,
+            "met": 0,
+            "missed": 0
+          },
+          "insufficient_evidence": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 3,
+            "met": 0,
+            "missed": 0
+          },
+          "met": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 3,
+            "met": 0,
+            "missed": 1
+          },
+          "missed": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 1,
+            "met": 0,
+            "missed": 0
+          }
+        },
+        "false_accepts": 0,
+        "false_contradictions": 0,
+        "macro_f1": 0.23076923076923075,
+        "per_category": {
+          "boundary": {
+            "accuracy": 0.0,
+            "claims": 2,
+            "correct": 0
+          },
+          "exceeded": {
+            "accuracy": 0.0,
+            "claims": 2,
+            "correct": 0
+          },
+          "extraction_error": {
+            "accuracy": 0.0,
+            "claims": 1,
+            "correct": 0
+          },
+          "gaap_non_gaap": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "guidance": {
+            "accuracy": 0.2727272727272727,
+            "claims": 11,
+            "correct": 3
+          },
+          "met": {
+            "accuracy": 0.0,
+            "claims": 4,
+            "correct": 0
+          },
+          "missed": {
+            "accuracy": 0.0,
+            "claims": 1,
+            "correct": 0
+          },
+          "percentage": {
+            "accuracy": 0.0,
+            "claims": 1,
+            "correct": 0
+          },
+          "perturbed": {
+            "accuracy": 0.0,
+            "claims": 2,
+            "correct": 0
+          },
+          "table": {
+            "accuracy": 0.0,
+            "claims": 1,
+            "correct": 0
+          },
+          "unverifiable": {
+            "accuracy": 1.0,
+            "claims": 3,
+            "correct": 3
+          },
+          "verbatim": {
+            "accuracy": 0.4,
+            "claims": 5,
+            "correct": 2
+          }
+        },
+        "per_class": {
+          "dropped": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 1
+          },
+          "exceeded": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 2
+          },
+          "insufficient_evidence": {
+            "f1": 0.4615384615384615,
+            "precision": 0.3,
+            "predicted": 10,
+            "recall": 1.0,
+            "support": 3
+          },
+          "met": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 4
+          },
+          "missed": {
+            "f1": 0.0,
+            "precision": 0.0,
+            "predicted": 1,
+            "recall": 0.0,
+            "support": 1
+          }
+        },
+        "total": 11
+      },
+      "reported": {
+        "accuracy": 0.36666666666666664,
+        "confusion_matrix": {
+          "contradicted": {
+            "contradicted": 9,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "dropped": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "insufficient_evidence": {
+            "contradicted": 6,
+            "dropped": 0,
+            "insufficient_evidence": 1,
+            "supported": 1
+          },
+          "supported": {
+            "contradicted": 12,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 1
+          }
+        },
+        "false_accepts": 1,
+        "false_contradictions": 18,
+        "macro_f1": 0.2851851851851852,
+        "per_category": {
+          "boundary": {
+            "accuracy": 0.6,
+            "claims": 5,
+            "correct": 3
+          },
+          "contradicted": {
+            "accuracy": 1.0,
+            "claims": 9,
+            "correct": 9
+          },
+          "extraction_error": {
+            "accuracy": 0.0,
+            "claims": 2,
+            "correct": 0
+          },
+          "gaap_non_gaap": {
+            "accuracy": 0.16666666666666666,
+            "claims": 6,
+            "correct": 1
+          },
+          "historical_comparison": {
+            "accuracy": 0.2,
+            "claims": 5,
+            "correct": 1
+          },
+          "percentage": {
+            "accuracy": 0.4444444444444444,
+            "claims": 9,
+            "correct": 4
+          },
+          "perturbed": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "revenue": {
+            "accuracy": 0.3333333333333333,
+            "claims": 21,
+            "correct": 7
+          },
+          "supported": {
+            "accuracy": 0.07692307692307693,
+            "claims": 13,
+            "correct": 1
+          },
+          "unverifiable": {
+            "accuracy": 0.125,
+            "claims": 8,
+            "correct": 1
+          },
+          "verbatim": {
+            "accuracy": 0.16666666666666666,
+            "claims": 6,
+            "correct": 1
+          }
+        },
+        "per_class": {
+          "contradicted": {
+            "f1": 0.5,
+            "precision": 0.3333333333333333,
+            "predicted": 27,
+            "recall": 1.0,
+            "support": 9
+          },
+          "dropped": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": null,
+            "support": 0
+          },
+          "insufficient_evidence": {
+            "f1": 0.2222222222222222,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 0.125,
+            "support": 8
+          },
+          "supported": {
+            "f1": 0.13333333333333336,
+            "precision": 0.5,
+            "predicted": 2,
+            "recall": 0.07692307692307693,
+            "support": 13
+          }
+        },
+        "total": 30
+      }
+    },
+    "b3_flat_2pct": {
+      "guidance": {
+        "accuracy": 0.7272727272727273,
+        "confusion_matrix": {
+          "dropped": {
+            "dropped": 1,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 0
+          },
+          "exceeded": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 2,
+            "missed": 0
+          },
+          "insufficient_evidence": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 3,
+            "met": 0,
+            "missed": 0
+          },
+          "met": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 4,
+            "missed": 0
+          },
+          "missed": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 1,
+            "missed": 0
+          }
+        },
+        "false_accepts": 3,
+        "false_contradictions": 0,
+        "macro_f1": 0.9090909090909092,
+        "per_category": {
+          "boundary": {
+            "accuracy": 0.5,
+            "claims": 2,
+            "correct": 1
+          },
+          "exceeded": {
+            "accuracy": 0.0,
+            "claims": 2,
+            "correct": 0
+          },
+          "extraction_error": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "gaap_non_gaap": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "guidance": {
+            "accuracy": 0.7272727272727273,
+            "claims": 11,
+            "correct": 8
+          },
+          "met": {
+            "accuracy": 1.0,
+            "claims": 4,
+            "correct": 4
+          },
+          "missed": {
+            "accuracy": 0.0,
+            "claims": 1,
+            "correct": 0
+          },
+          "percentage": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "perturbed": {
+            "accuracy": 0.0,
+            "claims": 2,
+            "correct": 0
+          },
+          "table": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "unverifiable": {
+            "accuracy": 1.0,
+            "claims": 3,
+            "correct": 3
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          }
+        },
+        "per_class": {
+          "dropped": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0,
+            "support": 1
+          },
+          "exceeded": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 2
+          },
+          "insufficient_evidence": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 3,
+            "recall": 1.0,
+            "support": 3
+          },
+          "met": {
+            "f1": 0.7272727272727273,
+            "precision": 0.5714285714285714,
+            "predicted": 7,
+            "recall": 1.0,
+            "support": 4
+          },
+          "missed": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 1
+          }
+        },
+        "total": 11
+      },
+      "reported": {
+        "accuracy": 0.7,
+        "confusion_matrix": {
+          "contradicted": {
+            "contradicted": 4,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 5
+          },
+          "dropped": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "insufficient_evidence": {
+            "contradicted": 1,
+            "dropped": 0,
+            "insufficient_evidence": 4,
+            "supported": 3
+          },
+          "supported": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 13
+          }
+        },
+        "false_accepts": 8,
+        "false_contradictions": 1,
+        "macro_f1": 0.6676003734827264,
+        "per_category": {
+          "boundary": {
+            "accuracy": 0.6,
+            "claims": 5,
+            "correct": 3
+          },
+          "contradicted": {
+            "accuracy": 0.4444444444444444,
+            "claims": 9,
+            "correct": 4
+          },
+          "extraction_error": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "gaap_non_gaap": {
+            "accuracy": 0.3333333333333333,
+            "claims": 6,
+            "correct": 2
+          },
+          "historical_comparison": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "percentage": {
+            "accuracy": 0.8888888888888888,
+            "claims": 9,
+            "correct": 8
+          },
+          "perturbed": {
+            "accuracy": 0.4,
+            "claims": 5,
+            "correct": 2
+          },
+          "revenue": {
+            "accuracy": 0.6190476190476191,
+            "claims": 21,
+            "correct": 13
+          },
+          "supported": {
+            "accuracy": 1.0,
+            "claims": 13,
+            "correct": 13
+          },
+          "unverifiable": {
+            "accuracy": 0.5,
+            "claims": 8,
+            "correct": 4
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 6,
+            "correct": 6
+          }
+        },
+        "per_class": {
+          "contradicted": {
+            "f1": 0.5714285714285714,
+            "precision": 0.8,
+            "predicted": 5,
+            "recall": 0.4444444444444444,
+            "support": 9
+          },
+          "dropped": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": null,
+            "support": 0
+          },
+          "insufficient_evidence": {
+            "f1": 0.6666666666666666,
+            "precision": 1.0,
+            "predicted": 4,
+            "recall": 0.5,
+            "support": 8
+          },
+          "supported": {
+            "f1": 0.7647058823529412,
+            "precision": 0.6190476190476191,
+            "predicted": 21,
+            "recall": 1.0,
+            "support": 13
+          }
+        },
+        "total": 30
+      }
+    },
+    "full_guidanceledger": {
+      "guidance": {
+        "accuracy": 1.0,
+        "confusion_matrix": {
+          "dropped": {
+            "dropped": 1,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 0
+          },
+          "exceeded": {
+            "dropped": 0,
+            "exceeded": 2,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 0
+          },
+          "insufficient_evidence": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 3,
+            "met": 0,
+            "missed": 0
+          },
+          "met": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 4,
+            "missed": 0
+          },
+          "missed": {
+            "dropped": 0,
+            "exceeded": 0,
+            "insufficient_evidence": 0,
+            "met": 0,
+            "missed": 1
+          }
+        },
+        "false_accepts": 0,
+        "false_contradictions": 0,
+        "macro_f1": 1.0,
+        "per_category": {
+          "boundary": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "exceeded": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "extraction_error": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "gaap_non_gaap": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "guidance": {
+            "accuracy": 1.0,
+            "claims": 11,
+            "correct": 11
+          },
+          "met": {
+            "accuracy": 1.0,
+            "claims": 4,
+            "correct": 4
+          },
+          "missed": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "percentage": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "perturbed": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "table": {
+            "accuracy": 1.0,
+            "claims": 1,
+            "correct": 1
+          },
+          "unverifiable": {
+            "accuracy": 1.0,
+            "claims": 3,
+            "correct": 3
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          }
+        },
+        "per_class": {
+          "dropped": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0,
+            "support": 1
+          },
+          "exceeded": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 2,
+            "recall": 1.0,
+            "support": 2
+          },
+          "insufficient_evidence": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 3,
+            "recall": 1.0,
+            "support": 3
+          },
+          "met": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 4,
+            "recall": 1.0,
+            "support": 4
+          },
+          "missed": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0,
+            "support": 1
+          }
+        },
+        "total": 11
+      },
+      "reported": {
+        "accuracy": 1.0,
+        "confusion_matrix": {
+          "contradicted": {
+            "contradicted": 9,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "dropped": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 0
+          },
+          "insufficient_evidence": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 8,
+            "supported": 0
+          },
+          "supported": {
+            "contradicted": 0,
+            "dropped": 0,
+            "insufficient_evidence": 0,
+            "supported": 13
+          }
+        },
+        "false_accepts": 0,
+        "false_contradictions": 0,
+        "macro_f1": 1.0,
+        "per_category": {
+          "boundary": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "contradicted": {
+            "accuracy": 1.0,
+            "claims": 9,
+            "correct": 9
+          },
+          "extraction_error": {
+            "accuracy": 1.0,
+            "claims": 2,
+            "correct": 2
+          },
+          "gaap_non_gaap": {
+            "accuracy": 1.0,
+            "claims": 6,
+            "correct": 6
+          },
+          "historical_comparison": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "percentage": {
+            "accuracy": 1.0,
+            "claims": 9,
+            "correct": 9
+          },
+          "perturbed": {
+            "accuracy": 1.0,
+            "claims": 5,
+            "correct": 5
+          },
+          "revenue": {
+            "accuracy": 1.0,
+            "claims": 21,
+            "correct": 21
+          },
+          "supported": {
+            "accuracy": 1.0,
+            "claims": 13,
+            "correct": 13
+          },
+          "unverifiable": {
+            "accuracy": 1.0,
+            "claims": 8,
+            "correct": 8
+          },
+          "verbatim": {
+            "accuracy": 1.0,
+            "claims": 6,
+            "correct": 6
+          }
+        },
+        "per_class": {
+          "contradicted": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 9,
+            "recall": 1.0,
+            "support": 9
+          },
+          "dropped": {
+            "f1": null,
+            "precision": null,
+            "predicted": 0,
+            "recall": null,
+            "support": 0
+          },
+          "insufficient_evidence": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 8,
+            "recall": 1.0,
+            "support": 8
+          },
+          "supported": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "predicted": 13,
+            "recall": 1.0,
+            "support": 13
+          }
+        },
+        "total": 30
+      }
+    }
+  }
+}

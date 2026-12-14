@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -24,11 +25,24 @@ def run_verification(dataset_path=DEFAULT_DATASET):
     }
 
 
-def run_extraction(dataset_path=DEFAULT_DATASET, predictions_path=None, live=False, save_predictions=None):
+def run_extraction(dataset_path=DEFAULT_DATASET, predictions_path=None, live=False, save_predictions=None, mode=None):
     examples, digest = load_dataset(dataset_path)
     if live:
-        from core.extraction.claims import extract_claims
-        predictions = {e["id"]: [c.model_dump() for c in extract_claims(e["release_text"])] for e in examples}
+        from core.extraction.release import extract_release
+
+        extraction_mode = mode or os.environ.get("EXTRACTION_MODE", "full")
+        predictions = {
+            e["id"]: [
+                c.model_dump()
+                for c in extract_release(
+                    e["release_text"],
+                    e["id"],
+                    mode=extraction_mode,
+                    period_end=e.get("release_period_end"),
+                ).claims
+            ]
+            for e in examples
+        }
         if save_predictions:
             Path(save_predictions).write_text(
                 "\n".join(json.dumps({"id": key, "claims": value}) for key, value in predictions.items()) + "\n", encoding="utf-8"
@@ -39,7 +53,7 @@ def run_extraction(dataset_path=DEFAULT_DATASET, predictions_path=None, live=Fal
         "kind": "extraction",
         "evaluation_version": EVALUATION_VERSION,
         "dataset": {"path": str(dataset_path), "sha256": digest, "examples": len(examples)},
-        "predictions": {"source": "live model run" if live else str(predictions_path)},
+        "predictions": {"source": f"live model run (mode={mode or os.environ.get('EXTRACTION_MODE', 'full')})" if live else str(predictions_path)},
         **evaluate_extraction(examples, predictions),
     }
 
@@ -87,12 +101,16 @@ def _pct(value):
 
 
 def main(argv=None):
+    from dotenv import load_dotenv
+
+    load_dotenv()
     parser = argparse.ArgumentParser(prog="python -m evaluation.run")
     parser.add_argument("mode", choices=("verify", "extract"))
     parser.add_argument("--dataset", default=str(DEFAULT_DATASET))
     parser.add_argument("--predictions")
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--save-predictions")
+    parser.add_argument("--extraction-mode", choices=("full", "head"), default=None)
     parser.add_argument("--out")
     args = parser.parse_args(argv)
 
@@ -101,7 +119,7 @@ def main(argv=None):
     else:
         if not args.live and not args.predictions:
             parser.error("extract needs --predictions FILE or --live")
-        result = run_extraction(args.dataset, args.predictions, args.live, args.save_predictions)
+        result = run_extraction(args.dataset, args.predictions, args.live, args.save_predictions, mode=args.extraction_mode)
 
     print(render(result))
     if args.out:
