@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="guidance-ledger-flow" name="GuidanceLedger Flowchart">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="860" pageHeight="1280" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n_hdr" value="&lt;b&gt;Corporate Earnings &amp;amp; SEC Filings&lt;/b&gt;&lt;br/&gt;Evidence-Grounded Financial Auditing" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#DCE6F2;strokeColor=#1F3A5F;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="520" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_src1" value="&lt;b&gt;8-K EX-99.1 press release&lt;/b&gt;&lt;br/&gt;&lt;i&gt;(filings.py, exhibits.py)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#DCEEFB;strokeColor=#1D4E89;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="140" y="105" width="290" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_src2" value="&lt;b&gt;SEC XBRL company facts (10-Q / 10-K)&lt;/b&gt;&lt;br/&gt;&lt;i&gt;(xbrl.py)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#D6F0F5;strokeColor=#0E5A6F;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="465" y="105" width="325" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_store" value="&lt;b&gt;SEC Ingestion &amp;amp; Reproducible Store&lt;/b&gt;&lt;br/&gt;Content-hashed store, TTL, snapshot replay; EX-99.1 text &amp;amp; GAAP revenue facts&lt;br/&gt;&lt;i&gt;(sec_store.py, xbrl.py)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#D5E3F7;strokeColor=#1B365D;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="140" y="195" width="650" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pass" value="&lt;b&gt;Release Context &amp;amp; Passage Splitting&lt;/b&gt;&lt;br/&gt;3,000-character windows with 400-character overlap, signal filter&lt;br/&gt;&lt;i&gt;(periods.py, passages.py)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#E4EBF2;strokeColor=#2F3E4E;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="175" y="310" width="615" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="n_llm" value="&lt;b&gt;LLM (only non-deterministic step)&lt;/b&gt;&lt;br/&gt;&lt;b&gt;LLM Claim Extraction &amp;amp; Raw Cache&lt;/b&gt;&lt;br/&gt;Extract reported &amp;amp; guidance claims; only raw LLM reply cached&lt;br/&gt;&lt;i&gt;(claims.py, cache.py)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#E9D5FF;strokeColor=#5B2C6F;strokeWidth=1.8;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
+          <mxGeometry x="175" y="415" width="615" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="n_guard" value="&lt;b&gt;Deterministic Grounding Guards&lt;/b&gt;&lt;br/&gt;Quote span, number-in-quote check, 4-state basis, period resolution&lt;br/&gt;&lt;i&gt;(spans.py, numbers.py, basis.py, references.py)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#D7F0E2;strokeColor=#185C37;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="175" y="532" width="615" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="n_match" value="&lt;b&gt;GAAP XBRL Fact Matching&lt;/b&gt;&lt;br/&gt;Match filed GAAP revenue &amp;amp; comparable 350–380d prior-year fact&lt;br/&gt;&lt;i&gt;(matching.py)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#D9EAF7;strokeColor=#1B4965;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="175" y="638" width="615" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="n_guide" value="&lt;b&gt;Guidance Scoring&lt;/b&gt;&lt;br/&gt;Score against filed actual after the period is reported&lt;br/&gt;&lt;i&gt;(scoring.py)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FDEBD0;strokeColor=#8A5000;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="120" y="755" width="325" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="n_rep" value="&lt;b&gt;Reported Claims&lt;/b&gt;&lt;br/&gt;Precision-aware check: claim's stated precision gives an accepted range&lt;br/&gt;&lt;i&gt;(precision.py, checker.py)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#D1F2EB;strokeColor=#0E6251;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="475" y="755" width="335" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="n_res1" value="&lt;b&gt;Supported / Met&lt;/b&gt;&lt;br/&gt;Actual within stated-precision interval / guided range" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#D4EFDF;strokeColor=#196F3D;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="40" y="895" width="205" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="n_res2" value="&lt;b&gt;Contradicted / Missed&lt;/b&gt;&lt;br/&gt;Established GAAP basis outside accepted range or missed guidance" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FADBD8;strokeColor=#922B21;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="270" y="895" width="220" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="n_res3" value="&lt;b&gt;Abstain (insufficient evidence)&lt;/b&gt;&lt;br/&gt;number not confirmed in the quote,&lt;br/&gt;non-GAAP or unknown basis,&lt;br/&gt;no matching fact, period unclear" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FDEBD0;strokeColor=#9C640C;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="515" y="895" width="315" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="n_out" value="&lt;b&gt;Evidence Cards &amp;amp; Guidance Ledger&lt;/b&gt;&lt;br/&gt;citation span + accession number, older guidance marked &amp;quot;withdrawn / superseded&amp;quot;,&lt;br/&gt;saved as JSON run report and shown in the Streamlit UI&lt;br/&gt;&lt;i&gt;(evidence.py, tracker.py, pipeline.py, ui/app.py)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#E2E8F0;strokeColor=#1E293B;strokeWidth=1.2;fontColor=#111111;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;align=center;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1060" width="790" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_hdr" target="n_src1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_hdr" target="n_src2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_src1" target="n_store">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_src2" target="n_store">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_5" value="Press-release text" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_store" target="n_pass">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_pass" target="n_llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_llm" target="n_guard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_guard" target="n_match">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_9" value="SEC XBRL GAAP facts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1B365D;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_store" target="n_match">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="60" y="236" />
+              <mxPoint x="60" y="676" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1B365D;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_store" target="n_guide">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="60" y="236" />
+              <mxPoint x="60" y="801" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_11" value="Guidance" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_match" target="n_guide">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_12" value="Reported" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_match" target="n_rep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_guide" target="n_res1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_guide" target="n_res2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_guide" target="n_res3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_rep" target="n_res1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_rep" target="n_res2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_rep" target="n_res3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_res1" target="n_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_res2" target="n_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#222222;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_res3" target="n_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
