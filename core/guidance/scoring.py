@@ -1,38 +1,26 @@
-﻿import calendar
+import logging
 import re
 from collections import Counter
 from datetime import date
 from decimal import Decimal
 
-from core.verification.matching import YEAR_DAYS, find_facts, period_kind
+from core.dates import add_months, fiscal_quarter, month_end  # noqa: F401
+from core.extraction.numbers import number_from_dict
+from core.verification.matching import QUARTER_WORDS, YEAR_DAYS, YEAR_WORDS, find_facts, period_kind
+
+logger = logging.getLogger(__name__)
 
 ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4}
 QUARTER_NUMBER = re.compile(r"\b(first|second|third|fourth)\s+quarter\b|\bq([1-4])\b", re.IGNORECASE)
 NEXT_QUARTER = re.compile(r"\b(?:next|coming|following)\s+quarter\b", re.IGNORECASE)
 FISCAL_YEAR_LABEL = re.compile(r"\bfy\s?(\d{2,4})\b|\bfiscal\s+(?:year\s+)?(\d{4})\b", re.IGNORECASE)
-
-# guidance is rounded, so allow 0.1% on dollar ranges and half a point on growth ranges before calling a miss or a beat
-SLACK = {
-    "revenue": (Decimal("0.001"), Decimal("0")),
-    "revenue_growth": (Decimal("0"), Decimal("0.5")),
-}
-
-
-def add_months(d, months):
-    year, month_index = divmod(d.year * 12 + d.month - 1 + months, 12)
-    month = month_index + 1
-    last_day = calendar.monthrange(year, month)[1]
-    if d.day == calendar.monthrange(d.year, d.month)[1]:
-        return date(year, month, last_day)
-    return date(year, month, min(d.day, last_day))
-
-
-def month_end(year, month):
-    return date(year, month, calendar.monthrange(year, month)[1])
-
-
-def fiscal_quarter(end, fy_end_month):
-    return ((end.month - fy_end_month - 1) % 12) // 3 + 1
+PERIOD_HEADER = re.compile(
+    r"\b(?:Q[1-4]|(?:first|second|third|fourth)\s+quarter)\s+(?:fiscal\s+(?:year\s+)?|FY\s?)\d{2,4}\s+guidance\b"
+    r"|\b(?:full[\s-]year|fiscal\s+year)\s+(?:(?:fiscal\s+(?:year\s+)?|FY\s?)\d{2,4}\s+)?guidance\b",
+    re.IGNORECASE,
+)
+HEADER_WINDOW = 400
+BOUND_QUALIFIERS = ("lower_bound", "upper_bound")
 
 
 def fiscal_year_end_month(facts):
@@ -45,6 +33,11 @@ def fiscal_year_end_month(facts):
         if YEAR_DAYS[0] <= length <= YEAR_DAYS[1]:
             months[end.month] += 1
     return months.most_common(1)[0][0] if months else None
+
+
+def nearest_period_header(context):
+    matches = list(PERIOD_HEADER.finditer(context or ""))
+    return matches[-1].group(0) if matches else None
 
 
 def guided_period(claim, release_end, fy_end_month):
@@ -82,7 +75,7 @@ def guided_period(claim, release_end, fy_end_month):
     return None
 
 
-def classify_outcome(low, high, actual, metric):
+def classify_outcome(low, high, actual, metric, low_tol=None, high_tol=None):
     low = None if low is None else Decimal(str(low))
     high = None if high is None else Decimal(str(high))
     if low is None and high is None:
@@ -91,10 +84,11 @@ def classify_outcome(low, high, actual, metric):
         return None
 
     actual = Decimal(str(actual))
-    relative, absolute = SLACK[metric]
-    if low is not None and actual < low - abs(low) * relative - absolute:
+    low_tol = Decimal(0) if low_tol is None else Decimal(str(low_tol))
+    high_tol = Decimal(0) if high_tol is None else Decimal(str(high_tol))
+    if low is not None and actual < low - low_tol:
         outcome, bound = "missed", low
-    elif high is not None and actual > high + abs(high) * relative + absolute:
+    elif high is not None and actual > high + high_tol:
         outcome, bound = "exceeded", high
     else:
         return "met", 0.0
@@ -119,6 +113,8 @@ def score_guidance(claim, text, source, release_end, facts):
             "issued_in_period_ending": release_end,
             "guided_period_kind": None,
             "guided_period_end": None,
+            "accepted_low": None,
+            "accepted_high": None,
         },
         "guidance_source": None,
         "actual": None,
@@ -126,6 +122,8 @@ def score_guidance(claim, text, source, release_end, facts):
     }
     if claim.basis_assumed:
         record["rules_applied"].append("basis not stated in the quote; assumed GAAP")
+    if getattr(claim, "basis_detail", None) and getattr(claim, "basis_source", None) not in (None, "quote"):
+        record["rules_applied"].append(f"basis {claim.comparison_basis}: {claim.basis_detail}")
 
     if claim.source_start is None or claim.source_end is None:
         return {**_insufficient("guidance quote not found in source text, so there is no citation"), **record}
@@ -137,10 +135,15 @@ def score_guidance(claim, text, source, release_end, facts):
         "excerpt": text[claim.source_start:claim.source_end],
     }
 
-    if claim.comparison_basis != "GAAP":
-        return {**_insufficient("guidance is not on a GAAP basis, so it cannot be compared with filed results"), **record}
+    if getattr(claim, "numbers_verified", None) is not True:
+        detail = getattr(claim, "number_check", None) or "the numbers in the quote were not checked"
+        return {**_insufficient(f"the guided values could not be confirmed in the quote: {detail}"), **record}
 
-    period = guided_period(claim, release_end, fiscal_year_end_month(facts))
+    if claim.comparison_basis != "GAAP":
+        basis = claim.comparison_basis or "unknown"
+        return {**_insufficient(f"guidance basis is {basis}, so it cannot be compared with filed GAAP results"), **record}
+
+    period = guided_period(_with_header(claim, text), release_end, fiscal_year_end_month(facts))
     if period is None:
         return {**_insufficient("could not tell which fiscal period the guidance covers"), **record}
     kind, end = period
@@ -159,17 +162,40 @@ def score_guidance(claim, text, source, release_end, facts):
         prior_value = Decimal(str(prior["value"]))
         actual = (Decimal(str(fact["value"])) - prior_value) / prior_value * 100
 
-    result = classify_outcome(claim.value_low, claim.value_high, actual, claim.metric)
+    evidence = claim.number_evidence or {}
+    low_tol, high_tol = _tolerance(evidence.get("low")), _tolerance(evidence.get("high"))
+    result = classify_outcome(claim.value_low, claim.value_high, actual, claim.metric, low_tol, high_tol)
     if result is None:
         return {**_insufficient("guided range is missing or inverted"), **record}
     outcome, difference = result
 
+    if claim.value_low is not None:
+        record["guidance"]["accepted_low"] = float(Decimal(str(claim.value_low)) - low_tol)
+    if claim.value_high is not None:
+        record["guidance"]["accepted_high"] = float(Decimal(str(claim.value_high)) + high_tol)
     record["actual"] = {
         "value": float(actual),
         "fact": _fact_summary(fact),
         "prior_fact": _fact_summary(prior) if claim.metric == "revenue_growth" else None,
     }
     return {"outcome": outcome, "difference": difference, "reason": None, **record}
+
+
+def _tolerance(data):
+    if not data:
+        return Decimal(0)
+    token = number_from_dict(data)
+    return Decimal(0) if token.qualifier in BOUND_QUALIFIERS else token.half_unit()
+
+
+def _with_header(claim, text):
+    quote = claim.claim_quote
+    if QUARTER_WORDS.search(quote) or YEAR_WORDS.search(quote) or FISCAL_YEAR_LABEL.search(quote):
+        return claim
+    header = nearest_period_header(text[max(0, claim.source_start - HEADER_WINDOW):claim.source_start])
+    if header is None:
+        return claim
+    return claim.model_copy(update={"claim_quote": f"{header} {quote}"})
 
 
 def _fiscal_year_label(quote):

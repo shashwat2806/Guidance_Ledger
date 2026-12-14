@@ -1,4 +1,4 @@
-﻿from core.verification.matching import period_kind
+from core.verification.matching import period_kind
 from core.verification.verifier import verify_claim
 
 
@@ -11,12 +11,9 @@ def build_evidence_card(claim, text, source, fact, prior_fact=None, verify=verif
         "claim_source": None,
         "filed_fact": None,
         "prior_fact": None,
-        "rules_applied": [],
+        "claim_checks": _claim_checks(claim),
+        "rules_applied": _rules(claim),
     }
-    if claim.basis_assumed:
-        card["rules_applied"].append("basis not stated in the quote; assumed GAAP")
-    if claim.period_from_release:
-        card["rules_applied"].append("period end read from the release's opening paragraph")
 
     if claim.source_start is None or claim.source_end is None:
         return {**_abstain("claim quote not found in source text, so there is no citation"), **card}
@@ -40,11 +37,44 @@ def build_evidence_card(claim, text, source, fact, prior_fact=None, verify=verif
     return {**result, **card}
 
 
+def _rules(claim):
+    rules = []
+    if claim.basis_assumed:
+        rules.append("basis not stated in the quote; assumed GAAP")
+    if claim.period_from_release:
+        rules.append("period end read from the release's opening paragraph")
+    detail = getattr(claim, "basis_detail", None)
+    if detail and getattr(claim, "basis_source", None) not in (None, "quote"):
+        rules.append(f"basis {claim.comparison_basis}: {detail}")
+    if getattr(claim, "period_source", None) in ("derived_prior_year", "derived_prior_quarter", "derived_fiscal_label"):
+        rules.append(f"period derived from the quote as an earlier period ({claim.period_reference})")
+    if getattr(claim, "number_check", None) and getattr(claim, "numbers_verified", None):
+        rules.append(claim.number_check)
+    return rules
+
+
+def _claim_checks(claim):
+    return {
+        "numbers_verified": getattr(claim, "numbers_verified", None),
+        "number_check": getattr(claim, "number_check", None),
+        "basis_source": getattr(claim, "basis_source", None),
+        "basis_detail": getattr(claim, "basis_detail", None),
+        "period_source": getattr(claim, "period_source", None),
+        "period_reference": getattr(claim, "period_reference", None),
+        "period_note": getattr(claim, "period_note", None),
+        "passage_id": getattr(claim, "passage_id", None),
+    }
+
+
 def _abstain(reason):
     return {"verdict": "insufficient_evidence", "difference": None, "abstention_reason": reason}
 
 
 def _no_fact_reason(claim):
+    if getattr(claim, "numbers_verified", None) is False:
+        return f"the claimed value could not be confirmed in the quote: {claim.number_check}"
+    if not claim.period_end and getattr(claim, "period_note", None):
+        return claim.period_note
     kind = period_kind(claim)
     if kind is None:
         return "claim's period is ambiguous or partial, so no filed figure can be matched"

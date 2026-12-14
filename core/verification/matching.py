@@ -1,4 +1,4 @@
-﻿import re
+import re
 from datetime import date, timedelta
 
 QUARTER_DAYS = (80, 100)
@@ -44,7 +44,10 @@ def find_facts(facts, period_end, kind):
         return None, None
 
     days = QUARTER_DAYS if kind == "quarter" else YEAR_DAYS
-    candidates = [f for f in facts if f.get("canonical_concept") == "revenue" and _in_length(f, days)]
+    candidates = [
+        f for f in facts
+        if f.get("canonical_concept") == "revenue" and f.get("gaap_basis", "GAAP") == "GAAP" and _in_length(f, days)
+    ]
     current = [f for f in candidates if _end(f) == target]
     prior_target = target - timedelta(days=365)
     prior = [f for f in candidates if abs((_end(f) - prior_target).days) <= PRIOR_YEAR_WINDOW_DAYS]

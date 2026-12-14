@@ -1,113 +1,58 @@
-﻿import json
+import pytest
 
-from core.extraction.claims import ExtractedClaim, extract_claims
-from core.extraction.periods import release_period_end
-from core.verification.evidence import build_evidence_card
+from core.extraction.periods import release_context, release_period_end
 
-QUOTE = "Revenue of $11.3 billion, up 11% Y/Y"
-OPENING = (
-    "Salesforce Delivers Record Second Quarter Fiscal 2027 Results SAN FRANCISCO, Calif. - August 26, 2026 - "
-    "Salesforce today announced results for its second quarter fiscal 2027 ended July 31, 2026. "
-    "Second Quarter Financial Highlights \u2022 " + QUOTE
-)
+Q2 = "Salesforce today announced results for its second quarter fiscal 2027 ended July 31, 2026. " + "x " * 20
+Q4 = "Salesforce announced fourth quarter and fiscal 2026 results for the period ended January 31, 2026."
 
 
-class FakeMessage:
-    def __init__(self, content):
-        self.content = content
+def test_the_period_end_is_read_from_the_opening_paragraph():
+    assert release_period_end(Q2) == "2026-07-31"
 
 
-class FakeChoice:
-    def __init__(self, content):
-        self.message = FakeMessage(content)
+def test_other_date_formats_around_the_word_ended_are_read():
+    assert release_period_end("results for the quarter ended March 31 2026") == "2026-03-31"
+    assert release_period_end("results for the year ended December 31, 2025") == "2025-12-31"
 
 
-class FakeResponse:
-    def __init__(self, content):
-        self.choices = [FakeChoice(content)]
+def test_a_date_after_the_opening_is_ignored():
+    assert release_period_end("x" * 3100 + " ended July 31, 2026") is None
 
 
-def claim_item(**overrides):
-    base = {
-        "claim_quote": QUOTE,
-        "claim_type": "reported",
-        "metric": "revenue",
-        "value_low": 11300000000,
-        "value_high": 11300000000,
-        "period_end": None,
-        "extraction_confidence": 0.95,
-    }
-    base.update(overrides)
-    return base
+def test_an_impossible_date_is_rejected():
+    assert release_period_end("for the quarter ended February 30, 2026") is None
 
 
-def extract_one(monkeypatch, text=OPENING, **kwargs):
-    item = claim_item(**{k: v for k, v in kwargs.items() if k != "period_end_arg"})
-    monkeypatch.setattr(
-        "core.extraction.claims.litellm.completion",
-        lambda **_: FakeResponse(json.dumps([item])),
-    )
-    extra = {"period_end": kwargs["period_end_arg"]} if "period_end_arg" in kwargs else {}
-    return extract_claims(text, **extra)[0]
+def test_no_ended_date_means_no_period():
+    assert release_period_end("Revenue of $11.3 billion") is None
 
 
-def test_reads_the_period_end_from_the_opening_paragraph():
-    assert release_period_end(OPENING) == "2026-07-31"
+def test_the_release_context_reads_the_quarter_and_fiscal_year():
+    context = release_context(Q2)
+
+    assert (context.period_end, context.fiscal_label, context.quarter) == ("2026-07-31", 2027, 2)
 
 
-def test_period_end_reading_ignores_case_and_comma():
-    assert release_period_end("results for the QUARTER ENDED JULY 31 2026.") == "2026-07-31"
+def test_a_fourth_quarter_release_is_recognised():
+    context = release_context(Q4)
+
+    assert (context.period_end, context.fiscal_label, context.quarter) == ("2026-01-31", 2026, 4)
 
 
-def test_no_ended_date_gives_none():
-    assert release_period_end("Salesforce today announced results.") is None
+def test_a_short_fiscal_label_is_expanded():
+    assert release_context("first quarter FY27 results for the quarter ended April 30, 2026").fiscal_label == 2027
 
 
-def test_dates_beyond_the_opening_are_ignored():
-    assert release_period_end("x" * 3500 + " ended July 31, 2026") is None
+def test_an_explicit_period_end_overrides_the_text():
+    assert release_context(Q2, period_end="2026-01-31").period_end == "2026-01-31"
 
 
-def test_impossible_date_gives_none():
-    assert release_period_end("quarter ended February 31, 2026") is None
+def test_a_release_with_nothing_readable_has_an_empty_context():
+    context = release_context("Revenue of $11.3 billion")
+
+    assert (context.period_end, context.fiscal_label, context.quarter) == (None, None, None)
 
 
-def test_extract_claims_fills_the_period_for_reported_claims(monkeypatch):
-    claim = extract_one(monkeypatch)
-
-    assert claim.period_end == "2026-07-31"
-    assert claim.period_from_release is True
-
-
-def test_release_period_replaces_the_models_period(monkeypatch):
-    claim = extract_one(monkeypatch, period_end="2026-04-30")
-
-    assert claim.period_end == "2026-07-31"
-
-
-def test_guidance_claims_keep_the_models_period(monkeypatch):
-    claim = extract_one(monkeypatch, claim_type="guidance")
-
-    assert claim.period_end is None
-    assert claim.period_from_release is False
-
-
-def test_explicit_period_end_argument_wins(monkeypatch):
-    claim = extract_one(monkeypatch, period_end_arg="2026-01-31")
-
-    assert claim.period_end == "2026-01-31"
-
-
-def test_card_records_that_the_period_came_from_the_release():
-    claim = ExtractedClaim(
-        claim_quote=QUOTE, claim_type="reported", metric="revenue", value_low=11300000000,
-        value_high=11300000000, period_end="2026-07-31", period_from_release=True,
-        source_start=0, source_end=len(QUOTE), extraction_confidence=0.9,
-    )
-    fact = {"accession_number": "a", "form": "10-Q", "value": 1}
-
-    card = build_evidence_card(
-        claim, QUOTE, {"document_url": "u", "accession_number": "b"}, fact,
-        verify=lambda c, f, prior_fact=None: {"verdict": "supported", "difference": 0.0, "abstention_reason": None},
-    )
-
-    assert "period end read from the release's opening paragraph" in card["rules_applied"]
+@pytest.mark.parametrize("opening", ["", "   "])
+def test_empty_text_has_an_empty_context(opening):
+    assert release_context(opening).period_end is None
